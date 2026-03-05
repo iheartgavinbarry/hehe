@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pong Game</title>
+    <style>
+        body { background: black; }
+        canvas { display: block; margin: auto; background: white; }
+    </style>
+</head>
+<body>
+    <canvas id="pong" width="800" height="400"></canvas>
+    <script>
+        // Get the canvas and set up the context
+        const canvas = document.getElementById('pong');
+        const context = canvas.getContext('2d');
+
+        // Create the Pong paddle and ball objects
+t        const paddleWidth = 10;
+        const paddleHeight = 100;
+        const ballSize = 10;
+
+        const playerPaddle = { x: 0, y: canvas.height / 2 - paddleHeight / 2, width: paddleWidth, height: paddleHeight, color: "black" };
+        const computerPaddle = { x: canvas.width - paddleWidth, y: canvas.height / 2 - paddleHeight / 2, width: paddleWidth, height: paddleHeight, color: "black" };
+
+        const ball = { x: canvas.width / 2, y: canvas.height / 2, size: ballSize, speed: 5, dx: 5, dy: 5 };
+
+        // Control the player paddle
+        document.addEventListener('keydown', (event) => {
+            switch (event.key) {
+                case 'ArrowUp':
+                    playerPaddle.y = Math.max(playerPaddle.y - 20, 0);
+                    break;
+                case 'ArrowDown':
+                    playerPaddle.y = Math.min(playerPaddle.y + 20, canvas.height - paddleHeight);
+                    break;
+            }
+        });
+
+        // Update the game every frame
+        function gameLoop() {
+            // Update
+            ball.x += ball.dx;
+            ball.y += ball.dy;
+
+            // Ball collision with top and bottom
+            if (ball.y + ball.size > canvas.height || ball.y < 0) {
+                ball.dy *= -1;
+            }
+
+            // Ball collision with paddles
+            if (ball.x < playerPaddle.x + paddleWidth && ball.y > playerPaddle.y && ball.y < playerPaddle.y + paddleHeight) {
+                ball.dx *= -1;
+            }
+            if (ball.x + ball.size > computerPaddle.x && ball.y > computerPaddle.y && ball.y < computerPaddle.y + paddleHeight) {
+                ball.dx *= -1;
+            }
+
+            // Reset ball if it goes out of bounds
+            if (ball.x + ball.size < 0 || ball.x > canvas.width) {
+                ball.x = canvas.width / 2;
+                ball.y = canvas.height / 2;
+                ball.dx *= -1;
+            }
+
+            // Draw everything
+            context.clearRect(0, 0, canvas.width, canvas.height);
+            context.fillStyle = playerPaddle.color;
+            context.fillRect(playerPaddle.x, playerPaddle.y, playerPaddle.width, playerPaddle.height);
+            context.fillStyle = computerPaddle.color;
+            context.fillRect(computerPaddle.x, computerPaddle.y, computerPaddle.width, computerPaddle.height);
+            context.fillStyle = "black";
+            context.fillRect(ball.x, ball.y, ball.size, ball.size);
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Start the game
+        gameLoop();
+    </script>
+</body>
+</html>
